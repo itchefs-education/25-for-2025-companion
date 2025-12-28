@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>25 for 2025 – Reflection Engine | IT Chefs</title>
+    <style>
+        :root {
+            /* Core Palette */
+            --bg-body: #F5F7FA;
+            --bg-card: #FFFFFF;
+            --bg-prompt: #F0F2F5;
+            --bg-header: #111111;
+            
+            /* Text Colors */
+            --text-primary: #1A1A1A;
+            --text-secondary: #555555;
+            --text-tertiary: #777777;
+            --text-code: #2D3748;
+            
+            /* Brand Colors */
+            --brand-gold: #D4AF37;
+            --brand-gold-dim: #bfa03a;
+            --brand-gold-light: rgba(212, 175, 55, 0.15);
+            
+            /* UI Elements */
+            --border-subtle: #E2E8F0;
+            --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-nav: 0 4px 20px rgba(0,0,0,0.08);
+            --radius-md: 8px;
+            --radius-sm: 6px; /* Slightly increased for softer corners */
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-body: #0a0a0a;
+                --bg-card: #161616;
+                --bg-prompt: #1F1F1F;
+                --bg-header: #050505;
+                
+                --text-primary: #F0F0F0;
+                --text-secondary: #A0A0A0;
+                --text-tertiary: #888888;
+                --text-code: #E2E8F0;
+                
+                --border-subtle: #333333;
+                --shadow-card: 0 4px 20px rgba(0,0,0,0.4);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-body);
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* --- Header --- */
+        .header {
+            background: var(--bg-header);
+            color: var(--brand-gold);
+            padding: 3rem 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid #333;
+        }
+        
+        .header h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.75rem;
+            color: #ffffff;
+        }
+        
+        .header .subtitle {
+            color: var(--text-tertiary);
+            font-size: 1.05rem; /* Slightly adjusted */
+            font-weight: 400;
+            max-width: 40ch; /* Limit line length for readability */
+            margin: 0 auto;
+        }
+        
+        .logo {
+            display: inline-block;
+            color: var(--brand-gold);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--brand-gold);
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+        }
+        
+        /* --- Navigation --- */
+        .nav {
+            position: sticky;
+            top: 0;
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 1rem 3.5rem; /* Increased padding for chevrons */
+            box-shadow: var(--shadow-nav);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+        }
+
+        .nav-links-wrapper {
+            overflow-x: auto;
+            white-space: nowrap;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+            /* Subtle fade on the right to indicate scrollability */
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+        }
+        
+        .nav-links-wrapper::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+            width: max-content;
+            margin: 0 auto;
+        }
+        
+        .nav-links a {
+            color: #ccc;
+            text-decoration: none;
+            padding: 0.5rem 0.9rem;
+            border-radius: 50px;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid transparent;
+        }
+        
+        .nav-links a:hover {
+            color: var(--brand-gold);
+            background: rgba(255,255,255,0.08);
+            transform: translateY(-1px);
+        }
+        
+        .nav-links a:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--bg-header), 0 0 0 4px var(--brand-gold);
+            color: var(--brand-gold);
+        }
+
+        .nav-scroll-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: all 0.2s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .nav.is-scrollable .nav-scroll-btn {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .nav-scroll-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: var(--brand-gold);
+        }
+        .nav-scroll-btn:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+            background-color: transparent;
+        }
+        .nav-scroll-btn.prev { left: 0.75rem; }
+        .nav-scroll-btn.next { right: 0.75rem; }
+
+        .nav-hint {
+            display: none; /* Hidden by default */
+            background-color: var(--bg-header);
+            color: var(--text-tertiary);
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 0.25rem 1rem 0.75rem;
+        }
+        .nav.is-scrollable + .nav-hint {
+            display: block;
+        }
+
+        /* --- Container & Cards --- */
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+        }
+        
+        .prompt-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 2.5rem;
+            margin-bottom: 3.5rem; /* Increased spacing */
+            box-shadow: var(--shadow-card);
+            scroll-margin-top: 140px;
+            border: 1px solid var(--border-subtle);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .prompt-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--brand-gold);
+        }
+        
+        .prompt-card h2 {
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+        
+        .meta-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+        }
+
+        .meta-tag {
+            background: var(--brand-gold-light);
+            color: var(--brand-gold-dim);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+        
+        .prompt-card .purpose {
+            color: var(--text-secondary);
+            font-size: 0.95rem; /* Slightly smaller for hierarchy */
+            font-weight: 400; /* Lighter weight */
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        
+        /* --- Prompt Engine Block --- */
+        .prompt-block {
+            background: var(--bg-prompt);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            padding-top: 3.5rem;
+            margin: 0 0 2rem 0;
+            position: relative;
+            font-family: Consolas, "Monaco", "Andale Mono", "Ubuntu Mono", monospace;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: var(--text-code);
+            white-space: pre-wrap;
+            tab-size: 4;
+            transition: border-color 0.2s;
+        }
+        
+        .prompt-block:hover {
+            border-color: #cbd5e0;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .prompt-block:hover {
+                border-color: #444;
+            }
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            padding: 0.4rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            z-index: 5;
+        }
+        
+        .copy-btn:hover {
+            border-color: var(--brand-gold);
+            color: var(--brand-gold-dim);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .copy-btn:active {
+            transform: translateY(0);
+        }
+
+        .copy-btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--bg-body), 0 0 0 4px var(--brand-gold);
+        }
+        
+        .copy-btn.copied {
+            background: #10B981;
+            border-color: #10B981;
+            color: white;
+            box-shadow: none;
+        }
+        
+        /* --- Output Section --- */
+        .output {
+            background: rgba(0,0,0,0.02);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            border: 1px dashed var(--border-subtle);
+        }
+        
+        .output .label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-tertiary);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+        
+        .output ul {
+            list-style: none;
+            padding-left: 0;
+            display: grid;
+            gap: 0.75rem;
+        }
+        
+        .output li {
+            padding-left: 1.75rem;
+            position: relative;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        
+        .output li:before {
+            content: '';
+            background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 8H12' stroke='%23D4AF37' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M9 5L12 8L9 11' stroke='%23D4AF37' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E%0A");
+            background-repeat: no-repeat;
+            background-position: center;
+            width: 16px;
+            height: 16px;
+            position: absolute;
+            left: 0;
+            top: 4px;
+        }
+        
+        /* --- Footer --- */
+        .footer {
+            background: var(--bg-header);
+            color: #666;
+            text-align: center;
+            padding: 3rem 1rem;
+            font-size: 0.8rem;
+            border-top: 1px solid #333;
+        }
+        
+        /* --- Mobile Adaptations --- */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.75rem;
+            }
+
+            .nav {
+                padding: 1rem;
+            }
+            .nav-scroll-btn {
+                display: none;
+            }
+            
+            .nav-links {
+                justify-content: flex-start;
+                padding-right: 1rem;
+                margin: 0;
+            }
+            
+            .prompt-card {
+                padding: 1.5rem;
+                border-left: none;
+                border-top: 4px solid var(--brand-gold);
+            }
+            
+            .prompt-card::before {
+                display: none;
+            }
+            
+            .prompt-block {
+                font-size: 0.8rem;
+                padding: 1rem;
+                padding-top: 3.5rem;
+            }
+            
+            .copy-btn {
+                top: 0.5rem;
+                right: 0.5rem;
+                padding: 0.35rem 0.8rem;
+            }
+        }
+    
+        /* --- Mode Toggle (Polished) --- */
+        .mode-toggle-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            margin: 2.5rem 0 3.5rem 0;
+            box-shadow: var(--shadow-card);
+        }
+        .mode-toggle-title {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .mode-toggle-options {
+            display: flex;
+            background-color: var(--bg-prompt);
+            border-radius: var(--radius-sm);
+            padding: 4px;
+            border: 1px solid var(--border-subtle);
+        }
+        .mode-toggle-option {
+            flex: 1;
+            text-align: center;
+        }
+        .mode-toggle-option input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .mode-toggle-option label {
+            display: block;
+            padding: 0.5rem 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.2s ease-in-out;
+            border: 1px solid transparent;
+        }
+        .mode-toggle-option input:checked + label {
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            font-weight: 700;
+            box-shadow: 0 0 0 1px var(--brand-gold-dim), 0 2px 4px rgba(0,0,0,0.05);
+            border-color: var(--border-subtle);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .mode-toggle-option input:checked + label {
+                color: #fff;
+                box-shadow: 0 0 0 1px var(--brand-gold), 0 2px 8px rgba(212, 175, 55, 0.1);
+                border-color: #333;
+            }
+        }
+
+        .mode-toggle-option input:focus-visible + label {
+            outline: 2px solid var(--brand-gold);
+            outline-offset: 2px;
+        }
+        .active-mode-display {
+            margin-top: 1.25rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-align: center;
+            font-weight: 500;
+        }
+        .mode-toggle-hint {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+            text-align: center;
+        }
+
+        /* --- Scroll to Top Button --- */
+        .scroll-to-top {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            box-shadow: var(--shadow-card);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+        }
+
+        .scroll-to-top.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .scroll-to-top:hover {
+            border-color: var(--brand-gold);
+            color: var(--brand-gold-dim);
+            transform: translateY(-2px);
+        }
+
+        .scroll-to-top:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--bg-body), 0 0 0 4px var(--brand-gold);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .scroll-to-top {
+                background-color: #222;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">IT CHEFS / QUICKFIRE</div>
+        <h1>25 for 2025</h1>
+        <div class="subtitle">A quiet space for reflection.</div>
+    </header>
+    
+    <nav class="nav">
+        <button class="nav-scroll-btn prev" aria-label="Scroll left">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="nav-links-wrapper">
+            <div class="nav-links">
+                <a href="#prompt1">01</a><a href="#prompt2">02</a><a href="#prompt3">03</a><a href="#prompt4">04</a><a href="#prompt5">05</a><a href="#prompt6">06</a><a href="#prompt7">07</a><a href="#prompt8">08</a><a href="#prompt9">09</a><a href="#prompt10">10</a><a href="#prompt11">11</a><a href="#prompt12">12</a><a href="#prompt13">13</a><a href="#prompt14">14</a><a href="#prompt15">15</a><a href="#prompt16">16</a><a href="#prompt17">17</a><a href="#prompt18">18</a><a href="#prompt19">19</a><a href="#prompt20">20</a><a href="#prompt21">21</a><a href="#prompt22">22</a><a href="#prompt23">23</a><a href="#prompt24">24</a><a href="#prompt25">25</a>
+            </div>
+        </div>
+        <button class="nav-scroll-btn next" aria-label="Scroll right">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+    </nav>
+    <p class="nav-hint">Tip: swipe or use arrows to see more →</p>
+
+
+    <main class="container">
+
+<section class="prompt-card" style="margin-bottom: 2rem;">
+  <h2>Optional HTML Companion</h2>
+  <p class="purpose">
+    This page is a calm reflection companion for <strong>25 for 2025</strong>.
+    The printable PDF and editable PowerPoint workbook are included with your Etsy download.
+    <br><br>
+    Privacy note: This page does not collect data and does not add tracking. AI use is optional.
+  </p>
+</section>
+
+        <div class="mode-toggle-wrapper" role="group" aria-label="Choose copy mode">
+            <div class="mode-toggle-title">Choose Your Focus</div>
+            <div class="mode-toggle-options">
+                <div class="mode-toggle-option">
+                    <input type="radio" name="copyMode" value="self" id="mode-self" checked>
+                    <label for="mode-self">Self-Reflection</label>
+                </div>
+                <div class="mode-toggle-option">
+                    <input type="radio" name="copyMode" value="ai" id="mode-ai">
+                    <label for="mode-ai">AI Companion</label>
+                </div>
+            </div>
+            <div class="active-mode-display">Active: <span id="active-mode-text">Self-Reflection</span></div>
+            <div class="mode-toggle-hint">"AI Companion" adds a brief framing for use with an AI.</div>
+        </div>
+
+        <!-- Prompt 1 -->
+        <section id="prompt1" class="prompt-card">
+            <h2>1. Ease & Presence Moments</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Recall small moments of ease and what surrounded them.</p>
+            <div class="prompt-block">What moments from the past year made you feel most at ease or present — and what was happening around you at the time?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 2 -->
+        <section id="prompt2" class="prompt-card">
+            <h2>2. A Signal to Slow Down</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Identify the cues that told you to pause and what triggered them.</p>
+            <div class="prompt-block">When did you realize you needed to slow down, even briefly, and what led to that moment?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 3 -->
+        <section id="prompt3" class="prompt-card">
+            <h2>3. A Quiet Support Habit</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Notice what helped you without demanding more effort.</p>
+            <div class="prompt-block">What daily habit or routine quietly supported you more than you expected?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 4 -->
+        <section id="prompt4" class="prompt-card">
+            <h2>4. Energy Drains</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Spot what depleted you and what patterns followed.</p>
+            <div class="prompt-block">What situations last year felt draining — and what did you notice afterward?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 5 -->
+        <section id="prompt5" class="prompt-card">
+            <h2>5. Grounding Practices</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Capture what stabilized you when things were noisy.</p>
+            <div class="prompt-block">What helped you feel more grounded during busy or uncertain moments?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 6 -->
+        <section id="prompt6" class="prompt-card">
+            <h2>6. Three Quiet Shifts</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Map three small moments: what happened, how it felt, what shifted.</p>
+            <div class="prompt-block">What are three moments from the past year that quietly changed you — even if they felt small at the time? Describe what happened, how it felt in the moment, and what shifted afterward.<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 7 -->
+        <section id="prompt7" class="prompt-card">
+            <h2>7. A Lesson from a Challenge</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Turn a hard moment into a clear insight.</p>
+            <div class="prompt-block">What challenge from the past year taught you something useful about yourself?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 8 -->
+        <section id="prompt8" class="prompt-card">
+            <h2>8. Letting Go of Expectations</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Name what you're releasing to make space.</p>
+            <div class="prompt-block">What expectations or assumptions are you ready to let go of as this year closes?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 9 -->
+        <section id="prompt9" class="prompt-card">
+            <h2>9. Who Showed Up</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Recognize support you may have overlooked.</p>
+            <div class="prompt-block">Who showed up for you in ways you didn't fully notice at the time?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 10 -->
+        <section id="prompt10" class="prompt-card">
+            <h2>10. What You Moved Through</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Acknowledge endurance and progress.</p>
+            <div class="prompt-block">What did you move through this past year that once felt difficult to imagine?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 11 -->
+        <section id="prompt11" class="prompt-card">
+            <h2>11. Unfinished Plans to Drop</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Choose what to park or let go.</p>
+            <div class="prompt-block">What unfinished plans or ideas are you choosing not to carry forward?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 12 -->
+        <section id="prompt12" class="prompt-card">
+            <h2>12. Patterns That Don't Fit</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Identify what's outdated for you now.</p>
+            <div class="prompt-block">What patterns or habits no longer fit the way you want to live?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 13 -->
+        <section id="prompt13" class="prompt-card">
+            <h2>13. Quiet Pride</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Name wins that matter even if no one saw them.</p>
+            <div class="prompt-block">What are you quietly proud of from the past year?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 14 -->
+        <section id="prompt14" class="prompt-card">
+            <h2>14. A Helpful Slowdown</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Find the hidden benefit in a pause.</p>
+            <div class="prompt-block">When did something slow you down in a way that turned out to be helpful?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 15 -->
+        <section id="prompt15" class="prompt-card">
+            <h2>15. Redefining Enough</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Define 'enough' based on lived experience.</p>
+            <div class="prompt-block">Looking back, what does "enough" mean to you now?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 16 -->
+        <section id="prompt16" class="prompt-card">
+            <h2>16. More Without Pushing</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Choose what you want that comes from better structure, not grind.</p>
+            <div class="prompt-block">What would you like more of in the year ahead that doesn't require pushing harder?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 17 -->
+        <section id="prompt17" class="prompt-card">
+            <h2>17. Energy to Protect</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Name what you're safeguarding in your days.</p>
+            <div class="prompt-block">What kind of energy or focus do you want to protect moving forward?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 18 -->
+        <section id="prompt18" class="prompt-card">
+            <h2>18. A Gentle Habit</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Pick one tiny change with outsized comfort.</p>
+            <div class="prompt-block">What small habit could gently improve your everyday experience?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 19 -->
+        <section id="prompt19" class="prompt-card">
+            <h2>19. Rest and Balance</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Describe rest in realistic terms.</p>
+            <div class="prompt-block">What does rest or balance look like for you in this next season?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 20 -->
+        <section id="prompt20" class="prompt-card">
+            <h2>20. Steady Progress</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Reframe progress as consistency.</p>
+            <div class="prompt-block">What would progress feel like if it were steady instead of rushed?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 21 -->
+        <section id="prompt21" class="prompt-card">
+            <h2>21. Boundaries That Help</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Name boundaries that reduce friction.</p>
+            <div class="prompt-block">What boundaries would make your days feel more manageable?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 22 -->
+        <section id="prompt22" class="prompt-card">
+            <h2>22. A 'Good Enough' Year</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Define success without perfection.</p>
+            <div class="prompt-block">What would a "good enough" year ahead look like for you?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 23 -->
+        <section id="prompt23" class="prompt-card">
+            <h2>23. A Guiding Value</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Choose a value to steer choices.</p>
+            <div class="prompt-block">What personal value do you want to guide your decisions going forward?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 24 -->
+        <section id="prompt24" class="prompt-card">
+            <h2>24. Trusting Yourself</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Name what you're prepared to own.</p>
+            <div class="prompt-block">What are you ready to trust yourself with in the year ahead?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Prompt 25 -->
+        <section id="prompt25" class="prompt-card">
+            <h2>25. Future Gratitude</h2>
+            <div class="meta-row"><span class="meta-tag">Pack: 25 for 2025</span></div>
+            <p class="purpose">Picture the future you'd like to appreciate.</p>
+            <div class="prompt-block">If you looked back one year from now, what would you hope to feel thankful for?<button class="copy-btn" onclick="copyPrompt(this)">Copy</button></div>
+            <div class="output">
+                <div class="label">To guide your reflection</div>
+                <ul>
+                    <li>1–3 sentences answering the question.</li>
+                    <li>Add a quick detail: what happened, how it felt in the moment, what shifted (when relevant).</li>
+                    <li>Keep it honest and simple—no "perfect answer" required.</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+    
+    <button class="scroll-to-top" aria-label="Scroll back to top">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 10L8 6L4 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <footer class="footer">
+        © 2025 IT Chefs Studios — Personal use. Please do not redistribute.
+    </footer>
+    
+    <script>
+        // --- Existing Copy Prompt Logic ---
+        function getCopyMode() {
+            return localStorage.getItem('copyMode') || 'self';
+        }
+
+        function setCopyMode(mode) {
+            localStorage.setItem('copyMode', mode);
+        }
+
+        function initCopyModeToggle() {
+            const radios = document.querySelectorAll('input[name="copyMode"]');
+            const activeModeText = document.getElementById('active-mode-text');
+            if (!radios || radios.length === 0 || !activeModeText) return;
+
+            function updateActiveModeDisplay(mode) {
+                const modeName = mode === 'self' ? 'Self-Reflection' : 'AI Companion';
+                activeModeText.textContent = modeName;
+            }
+            
+            const savedMode = getCopyMode();
+            updateActiveModeDisplay(savedMode);
+
+            radios.forEach(r => {
+                r.checked = (r.value === savedMode);
+                r.addEventListener('change', () => {
+                    if (r.checked) {
+                        const newMode = r.value;
+                        setCopyMode(newMode);
+                        updateActiveModeDisplay(newMode);
+                    }
+                });
+            });
+        }
+
+        function copyPrompt(button) {
+            const promptBlock = button.parentElement;
+            const clone = promptBlock.cloneNode(true);
+            const cloneButton = clone.querySelector('.copy-btn');
+            if (cloneButton) {
+                cloneButton.remove();
+            }
+            const promptText = clone.textContent.trim();
+            const mode = getCopyMode();
+            const finalText = (mode === 'ai')
+                ? `Answer in the first person as personal reflection. Treat this as a mirror, not an advisor.\n\n${promptText}`
+                : promptText;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(finalText)
+                    .then(() => showCopySuccess(button))
+                    .catch(() => fallbackCopy(finalText, button));
+            } else {
+                fallbackCopy(finalText, button);
+            }
+        }
+        
+        function fallbackCopy(text, button) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                if (document.execCommand('copy')) {
+                    showCopySuccess(button);
+                } else {
+                    showCopyFailure(button);
+                }
+            } catch (err) {
+                showCopyFailure(button);
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+        
+        function showCopySuccess(button) {
+            const originalText = button.textContent;
+            button.textContent = 'Copied!';
+            button.classList.add('copied');
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.classList.remove('copied');
+            }, 2000);
+        }
+        
+        function showCopyFailure(button) {
+            const originalText = button.textContent;
+            button.textContent = 'Failed';
+            setTimeout(() => {
+                button.textContent = originalText;
+            }, 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initCopyModeToggle();
+            initNavScroll();
+            initScrollToTop();
+        });
+
+        // --- New Navigation Scroll Logic ---
+        function initNavScroll() {
+            const nav = document.querySelector('.nav');
+            const navLinksWrapper = document.querySelector('.nav-links-wrapper');
+            const prevBtn = document.querySelector('.nav-scroll-btn.prev');
+            const nextBtn = document.querySelector('.nav-scroll-btn.next');
+
+            if (!nav || !navLinksWrapper || !prevBtn || !nextBtn) return;
+
+            const SCROLL_AMOUNT = 300;
+
+            const updateNavControls = () => {
+                const atStart = navLinksWrapper.scrollLeft < 1;
+                const atEnd = navLinksWrapper.scrollLeft + navLinksWrapper.clientWidth >= navLinksWrapper.scrollWidth - 1;
+                prevBtn.disabled = atStart;
+                nextBtn.disabled = atEnd;
+            };
+
+            const checkNavOverflow = () => {
+                const isOverflowing = navLinksWrapper.scrollWidth > navLinksWrapper.clientWidth;
+                nav.classList.toggle('is-scrollable', isOverflowing);
+                updateNavControls();
+            };
+
+            prevBtn.addEventListener('click', () => {
+                navLinksWrapper.scrollBy({ left: -SCROLL_AMOUNT, behavior: 'smooth' });
+            });
+
+            nextBtn.addEventListener('click', () => {
+                navLinksWrapper.scrollBy({ left: SCROLL_AMOUNT, behavior: 'smooth' });
+            });
+
+            navLinksWrapper.addEventListener('scroll', updateNavControls, { passive: true });
+            
+            // Check on load and on resize
+            checkNavOverflow();
+            window.addEventListener('resize', checkNavOverflow);
+        }
+
+        // --- Smooth Scroll Anchor Logic ---
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // --- Scroll to Top Logic ---
+        function initScrollToTop() {
+            const scrollToTopBtn = document.querySelector('.scroll-to-top');
+            if (!scrollToTopBtn) return;
+
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    scrollToTopBtn.classList.add('is-visible');
+                } else {
+                    scrollToTopBtn.classList.remove('is-visible');
+                }
+            }, { passive: true });
+
+            scrollToTopBtn.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        }
+    </script>
+</body>
+</html>
